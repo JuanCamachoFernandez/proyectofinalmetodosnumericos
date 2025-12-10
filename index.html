@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aplicación Web - Análisis Numérico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #0b1120;
+      --bg-deep: #020617;
+      --border: #1f2937;
+      --border-soft: #374151;
+      --accent: #3b82f6;
+      --accent-soft: #60a5fa33;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-soft: #6b7280;
+      --alert: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 0.9rem 1.5rem 1.1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    nav {
+      margin-top: 0.7rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s ease, transform 0.1s ease,
+        box-shadow 0.15s ease;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.8);
+    }
+
+    nav a span.badge {
+      font-size: 0.65rem;
+      background: rgba(59, 130, 246, 0.2);
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      color: #bfdbfe;
+    }
+
+    nav a:hover {
+      background: #111827;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.2rem 1.1rem 2.5rem;
+    }
+
+    .section-card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 45%, #000 100%);
+      border-radius: 1rem;
+      padding: 1.5rem 1.35rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-top: 1.3rem;
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top, rgba(37, 99, 235, 0.15), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.1), transparent 55%);
+      opacity: 0.85;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .section-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.15rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #bfdbfe;
+    }
+
+    .tag small {
+      color: var(--text-soft);
+      font-size: 0.7rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem 1rem;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .campo input,
+    .textarea {
+      width: 100%;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-deep);
+      padding: 0.5rem 0.6rem;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      transition: border-color 0.13s ease, box-shadow 0.13s ease,
+        background 0.13s ease;
+    }
+
+    .campo input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #020617;
+    }
+
+    .textarea {
+      min-height: 8rem;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      border: none;
+      border-radius: 999px;
+      padding: 0.6rem 1.3rem;
+      margin-top: 0.5rem;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow:
+        0 16px 30px -10px rgba(37, 99, 235, 0.75),
+        0 0 0 1px rgba(30, 64, 175, 0.7);
+      transition: background 0.12s ease, transform 0.1s ease,
+        box-shadow 0.12s ease;
+    }
+
+    .btn span.icon {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+      box-shadow:
+        0 20px 40px -12px rgba(37, 99, 235, 0.85),
+        0 0 0 1px rgba(37, 99, 235, 0.9);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow:
+        0 10px 20px -8px rgba(37, 99, 235, 0.9),
+        0 0 0 1px rgba(30, 64, 175, 0.9);
+    }
+
+    .resultado {
+      margin-top: 0.9rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 0.8rem;
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      overflow-x: auto;
+    }
+
+    .resultado p {
+      margin: 0.15rem 0;
+    }
+
+    .resultado strong {
+      color: #f9fafb;
+    }
+
+    .tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+    }
+
+    .tabla th,
+    .tabla td {
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tabla th:first-child,
+    .tabla td:first-child {
+      text-align: center;
+    }
+
+    .tabla thead th {
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.98);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .tabla tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .tabla tbody tr:hover {
+      background: rgba(30, 64, 175, 0.2);
+    }
+
+    .alerta {
+      color: var(--alert);
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+    }
+
+    footer {
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 1rem 1.5rem 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    footer span {
+      color: #93c5fd;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding-inline: 1rem;
+      }
+
+      nav a {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .section-card {
+        padding-inline: 1rem;
+      }
+
+      .tabla th,
+      .tabla td {
+        padding-inline: 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Aplicación Web de Análisis Numérico</h1>
+    <p>
+      Demostración práctica de tres temas: errores, integrales (trapecio y Simpson)
+      y ecuaciones diferenciales (Euler y Heun).
+    </p>
+    <nav>
+      <a href="#errores">
+        Errores y propagación
+        <span class="badge">Mediciones</span>
+      </a>
+      <a href="#integrales">
+        Integrales
+        <span class="badge">Trapecio & Simpson</span>
+      </a>
+      <a href="#ode">
+        Ecuaciones diferenciales
+        <span class="badge">Euler & Heun</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. ERRORES Y PROPAGACIÓN -->
+    <section id="errores" class="section-card">
+      <div class="section-inner">
+        <h2>1. Errores y propagación del error: área de un terreno</h2>
+        <p class="section-subtitle">
+          Se miden el largo y el ancho de un terreno rectangular con cierta
+          incertidumbre, y se calcula el área y el error propagado.
+        </p>
+
+        <div class="form-grid">
+          <div class="campo">
+            <label for="L">Largo L (m)</label>
+            <input type="number" step="any" id="L" value="20" />
+          </div>
+          <div class="campo">
+            <label for="dL">Error de L (± m)</label>
+            <input type="number" step="any" id="dL" value="0.05" />
+          </div>
+          <div class="campo">
+            <label for="W">Ancho W (m)</label>
+            <input type="number" step="any" id="W" value="10" />
+          </div>
+          <div class="campo">
+            <label for="dW">Error de W (± m)</label>
+            <input type="number" step="any" id="dW" value="0.05" />
+          </div>
+        </div>
+
+        <button class="btn" type="button" onclick="calcularErrores()">
+          <span class="icon">📏</span>
+          Calcular área y errores
+        </button>
+
+        <div id="resErrores" class="resultado">
+          <p>
+            Introduce los datos de medición y pulsa
+            <strong>"Calcular área y errores"</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTEGRALES: TRAPECIO Y SIMPSON -->
+    <section id="integrales" class="section-card">
+      <div class="section-inner">
+        <h2>2. Integrales: distancia recorrida desde la velocidad</h2>
+        <p class="section-subtitle">
+          A partir de mediciones tiempo–velocidad de un vehículo se estima la distancia
+          recorrida usando la regla del trapecio y Simpson 1/3.
+        </p>
+
+        <div class="campo">
+          <label for="datosVelocidad">
+            Datos de tiempo y velocidad
+            <span class="tag">
+              Ejemplo:
+              <small>tiempo (s) &nbsp; velocidad (m/s)</small>
+            </span>
+          </label>
+          <textarea id="datosVelocidad" class="textarea">
+0 0
+10 2
+20 4
+30 6
+40 9
+50 13
+60 18</textarea>
+        </div>
+
+        <button class="btn" type="button" onclick="calcularIntegrales()">
+          <span class="icon">🚗</span>
+          Calcular distancia (trapecio & Simpson)
+        </button>
+
+        <div id="resIntegrales" class="resultado">
+          <p>
+            Usa los datos de ejemplo o pega tus mediciones (una línea por punto:
+            <strong>tiempo velocidad</strong>) y pulsa
+            <strong>"Calcular distancia"</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EDO: EULER Y HEUN -->
+    <section id="ode" class="section-card">
+      <div class="section-inner">
+        <h2>3. Ecuaciones diferenciales: enfriamiento de una bebida</h2>
+        <p class="section-subtitle">
+          Se modela el enfriamiento del café con la ecuación
+          <em>dT/dt = −k (T − T<sub>amb</sub>)</em> y se resuelve con Euler y Heun.
+        </p>
+
+        <div class="form-grid">
+          <div class="campo">
+            <label for="T0">Temperatura inicial T₀ (°C)</label>
+            <input type="number" step="any" id="T0" value="90" />
+          </div>
+          <div class="campo">
+            <label for="Tamb">Temperatura ambiente T<sub>amb</sub> (°C)</label>
+            <input type="number" step="any" id="Tamb" value="25" />
+          </div>
+          <div class="campo">
+            <label for="k">Constante de enfriamiento k (1/min)</label>
+            <input type="number" step="any" id="k" value="0.05" />
+          </div>
+          <div class="campo">
+            <label for="tFinal">Tiempo total (min)</label>
+            <input type="number" step="any" id="tFinal" value="60" />
+          </div>
+          <div class="campo">
+            <label for="nPasos">Número de pasos</label>
+            <input type="number" step="1" id="nPasos" value="12" />
+          </div>
+        </div>
+
+        <button class="btn" type="button" onclick="resolverODE()">
+          <span class="icon">☕</span>
+          Calcular tabla (Euler & Heun)
+        </button>
+
+        <div id="resODE" class="resultado">
+          <p>
+            Introduce los parámetros del modelo de enfriamiento y pulsa
+            <strong>"Calcular tabla"</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Proyecto de <span>Análisis Numérico</span> — Ejemplos prácticos listos
+    para subir a GitHub y publicar en la web.
+  </footer>
+
+  <script>
+    // --------- Utilidad para formatear números ---------
+    function formatNumber(value, decimals) {
+      if (typeof value !== "number" || !isFinite(value)) {
+        return "—";
+      }
+      var d = typeof decimals === "number" ? decimals : 4;
+      return value.toFixed(d);
+    }
+
+    // --------- 1. ERRORES Y PROPAGACIÓN DEL ERROR ---------
+    function calcularErrores() {
+      var L = parseFloat(document.getElementById("L").value);
+      var dL = parseFloat(document.getElementById("dL").value);
+      var W = parseFloat(document.getElementById("W").value);
+      var dW = parseFloat(document.getElementById("dW").value);
+
+      if ([L, dL, W, dW].some(function (v) { return isNaN(v); })) {
+        alert("Completa todos los campos con valores numéricos.");
+        return;
+      }
+
+      var A = L * W; // área nominal
+      // Propagación de error: dA ≈ |∂A/∂L|·dL + |∂A/∂W|·dW = |W|·dL + |L|·dW
+      var dA = Math.abs(W) * Math.abs(dL) + Math.abs(L) * Math.abs(dW);
+      var relA = dA / Math.abs(A || 1); // evitar división entre 0
+      var pctA = relA * 100;
+
+      var html = "";
+      html += "<p><strong>Área nominal del terreno:</strong> " +
+        formatNumber(A, 4) + " m²</p>";
+      html += "<p><strong>Error absoluto del área (propagado):</strong> ±" +
+        formatNumber(dA, 4) + " m²</p>";
+      html += "<p><strong>Error relativo del área:</strong> " +
+        formatNumber(relA, 6) + " (" + formatNumber(pctA, 3) + " %)</p>";
+      html += "<hr />";
+      html += "<p><strong>Resumen de mediciones:</strong></p>";
+      html += "<ul style='padding-left:1.2rem; margin:0.1rem 0; font-size:0.85rem;'>";
+      html += "<li>Largo L = " + formatNumber(L, 3) + " ± " +
+        formatNumber(dL, 3) + " m</li>";
+      html += "<li>Ancho W = " + formatNumber(W, 3) + " ± " +
+        formatNumber(dW, 3) + " m</li>";
+      html += "</ul>";
+
+      document.getElementById("resErrores").innerHTML = html;
+    }
+
+    // --------- 2. INTEGRALES: TRAPECIO Y SIMPSON ---------
+    function calcularIntegrales() {
+      var raw = document.getElementById("datosVelocidad").value.trim();
+
+      if (!raw) {
+        alert("Introduce al menos dos datos de tiempo y velocidad.");
+        return;
+      }
+
+      var lineas = raw.split(/\n+/);
+      var pares = [];
+
+      for (var i = 0; i < lineas.length; i++) {
+        var linea = lineas[i].trim();
+        if (!linea) continue;
+
+        // separador: espacio, coma o punto y coma
+        var partes = linea.split(/[\s,;]+/);
+        if (partes.length < 2) continue;
+
+        var ti = parseFloat(partes[0]);
+        var vi = parseFloat(partes[1]);
+
+        if (!isNaN(ti) && !isNaN(vi)) {
+          pares.push({ t: ti, v: vi });
+        }
+      }
+
+      if (pares.length < 2) {
+        alert("Se necesitan al menos dos pares válidos de tiempo–velocidad.");
+        return;
+      }
+
+      // Ordenar por tiempo
+      pares.sort(function (a, b) { return a.t - b.t; });
+
+      var n = pares.length;
+      var t = [];
+      var v = [];
+      for (var j = 0; j < n; j++) {
+        t.push(pares[j].t);
+        v.push(pares[j].v);
+      }
+
+      // Regla del trapecio (no exige paso constante)
+      var trap = 0;
+      for (var k = 0; k < n - 1; k++) {
+        var hSeg = t[k + 1] - t[k];
+        trap += (v[k] + v[k + 1]) * hSeg / 2;
+      }
+
+      // Comprobación de paso constante para Simpson
+      var uniforme = true;
+      var h0 = t[1] - t[0];
+
+      for (var m = 1; m < n - 1; m++) {
+        var hi = t[m + 1] - t[m];
+        if (Math.abs(hi - h0) > 1e-6) {
+          uniforme = false;
+          break;
+        }
+      }
+
+      var simpson = null;
+      var simpsonWarn = "";
+      var N = n - 1; // número de subintervalos
+
+      if (uniforme && N % 2 === 0) {
+        // Simpson 1/3 clásico
+        var sum4 = 0;
+        var sum2 = 0;
+        for (var idx = 1; idx < n - 1; idx++) {
+          if (idx % 2 === 1) {
+            sum4 += v[idx];
+          } else {
+            sum2 += v[idx];
+          }
+        }
+        simpson = (h0 / 3) * (v[0] + v[n - 1] + 4 * sum4 + 2 * sum2);
+      } else {
+        simpsonWarn =
+          "No se puede aplicar Simpson 1/3 porque los tiempos no son equiespaciados " +
+          "o el número de subintervalos no es par.";
+      }
+
+      var inicio = t[0];
+      var fin = t[n - 1];
+
+      var tablaHTML =
+        "<table class='tabla'><thead><tr><th>t</th><th>v(t)</th></tr></thead><tbody>";
+      for (var r = 0; r < n; r++) {
+        tablaHTML +=
+          "<tr><td>" + formatNumber(t[r], 3) + "</td><td>" +
+          formatNumber(v[r], 3) + "</td></tr>";
+      }
+      tablaHTML += "</tbody></table>";
+
+      var html = "";
+      html += "<p>Intervalo de tiempo: <strong>" +
+        formatNumber(inicio, 3) + " – " + formatNumber(fin, 3) +
+        "</strong>. Número de datos: <strong>" + n + "</strong>.</p>";
+      html += "<p><strong>Distancia aproximada (regla del trapecio):</strong> " +
+        formatNumber(trap, 4) +
+        " (unidades de velocidad × tiempo).</p>";
+
+      if (simpson !== null) {
+        html += "<p><strong>Distancia aproximada (Simpson 1/3):</strong> " +
+          formatNumber(simpson, 4) + "</p>";
+      } else {
+        html += "<p class='alerta'>" + simpsonWarn + "</p>";
+      }
+
+      html += "<h4 style='margin-top:0.7rem; font-size:0.85rem; color:#9ca3af;'>Datos usados (tiempo–velocidad)</h4>";
+      html += tablaHTML;
+
+      document.getElementById("resIntegrales").innerHTML = html;
+    }
+
+    // --------- 3. EDO: EULER Y HEUN ---------
+    function resolverODE() {
+      var T0 = parseFloat(document.getElementById("T0").value);
+      var Tamb = parseFloat(document.getElementById("Tamb").value);
+      var k = parseFloat(document.getElementById("k").value);
+      var tFinal = parseFloat(document.getElementById("tFinal").value);
+      var nPasos = parseInt(document.getElementById("nPasos").value, 10);
+
+      if ([T0, Tamb, k, tFinal].some(function (v) { return isNaN(v); }) || isNaN(nPasos)) {
+        alert("Completa todos los campos del modelo con valores numéricos.");
+        return;
+      }
+      if (nPasos <= 0) {
+        alert("El número de pasos debe ser un entero positivo.");
+        return;
+      }
+
+      var h = tFinal / nPasos;
+
+      function exacta(t) {
+        return Tamb + (T0 - Tamb) * Math.exp(-k * t);
+      }
+
+      var filas = [];
+      var t = 0;
+      var yE = T0;
+      var yH = T0;
+
+      // punto inicial
+      filas.push({
+        t: t,
+        yE: yE,
+        yH: yH,
+        yEx: exacta(t)
+      });
+
+      for (var i = 0; i < nPasos; i++) {
+        // Método de Euler
+        var fE = -k * (yE - Tamb);
+        var yEnew = yE + h * fE;
+
+        // Método de Heun (Euler mejorado)
+        var fH1 = -k * (yH - Tamb);
+        var yHpred = yH + h * fH1;
+        var fH2 = -k * (yHpred - Tamb);
+        var yHnew = yH + h * (fH1 + fH2) / 2;
+
+        t = (i + 1) * h;
+        yE = yEnew;
+        yH = yHnew;
+
+        filas.push({
+          t: t,
+          yE: yE,
+          yH: yH,
+          yEx: exacta(t)
+        });
+      }
+
+      var ultima = filas[filas.length - 1];
+      var errorE = Math.abs(ultima.yE - ultima.yEx);
+      var errorH = Math.abs(ultima.yH - ultima.yEx);
+
+      var tabla = "<table class='tabla'><thead><tr>" +
+        "<th>t (min)</th><th>Euler (°C)</th><th>Heun (°C)</th><th>Exacta (°C)</th>" +
+        "</tr></thead><tbody>";
+
+      for (var j = 0; j < filas.length; j++) {
+        var fila = filas[j];
+        tabla += "<tr>" +
+          "<td>" + formatNumber(fila.t, 3) + "</td>" +
+          "<td>" + formatNumber(fila.yE, 3) + "</td>" +
+          "<td>" + formatNumber(fila.yH, 3) + "</td>" +
+          "<td>" + formatNumber(fila.yEx, 3) + "</td>" +
+          "</tr>";
+      }
+      tabla += "</tbody></table>";
+
+      var html = "";
+      html += "<p>Paso de integración: h = <strong>" +
+        formatNumber(h, 4) + "</strong> min. Tiempo final t = <strong>" +
+        formatNumber(tFinal, 3) + "</strong> min.</p>";
+      html += "<p><strong>Temperatura final exacta:</strong> " +
+        formatNumber(ultima.yEx, 3) + " °C</p>";
+      html += "<p><strong>Error absoluto Euler:</strong> " +
+        formatNumber(errorE, 4) + " °C &nbsp; | &nbsp; <strong>Error absoluto Heun:</strong> " +
+        formatNumber(errorH, 4) + " °C</p>";
+      html += tabla;
+
+      document.getElementById("resODE").innerHTML = html;
+    }
+
+    // Llenar resultados iniciales al cargar la página (con los ejemplos por defecto)
+    window.addEventListener("DOMContentLoaded", function () {
+      try {
+        calcularErrores();
+        calcularIntegrales();
+        resolverODE();
+      } catch (e) {
+        // En caso de error silencioso, no bloquear la carga
+        console.warn("Error al calcular valores iniciales:", e);
+      }
+    });
+  </script>
+</body>
+</html>
